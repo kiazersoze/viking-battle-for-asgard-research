@@ -42,7 +42,7 @@ The low-end path queues AI message `0x40000100` with value 1 on a new registrati
 
 The outgoing `0x400` payload carries the sender controller's existing character pointer from `+0x08` and a state value. The destination queue is at `+0xa0` in the linked AI object. Several native consumers handle the message. At `004a0499`, values 1 and 0 set and clear bit 2 at receiver offset `+0x1b` only if the message character matches the receiver's existing pointer. The receiver at `0057ea27` likewise checks the existing pointer before updating its state. Other handlers adjust controller flags or clear the tracked character for a matching or null payload with value 2.
 
-The traced message carries an already tracked character and updates controller state. The remaining work is to find the earlier code that chooses the character and writes that pointer, and to match the specific receiver used by the Gorge squad.
+The traced message carries an already tracked character and updates controller state. The `0x1000` branch at dispatcher `0054ab30` can accept a non-null candidate when the controller has no target and `00433c60` accepts the candidate. Setter `006027e0` stores the pointer at `+0x08` and its identity at `+0x60`.
 
 ## Patrol routes and completion
 
@@ -54,3 +54,9 @@ Tag 173 stores a point-array offset relative to the second entity-file section a
 | Patrol 02 | 8090 | 49 | 47.51 |
 
 Patrol startup resolves the spline, applies its position to the squad, and stores the resolved entity as the group's movement target. Patrol 01 uses mode 15 from record offset `+0x8c` and calls the separate formation setup path at `005af3c0`. Its update at `004302b0` dispatches the common successor when group count `+0x408` is at least `+0x3fa - +0x3fe` and the latter difference is positive. For record 7924 the successor is draw-weapon record 7925. Patrol 02 uses mode 1 and goes through the regular movement update, where path progression and additional completion checks precede its guard successor. The first AI attack decision remains open.
+
+## Candidate selection and registration
+
+REA found 28 references to target setter `006027e0`. At `004c49c0`, the selector scans eight buckets in the owning character's embedded object at `+0x770`. Bucket heads are spaced 20 bytes apart from embedded offset `+0x13c`. The selector skips the current target, filters candidates through `00622880`, and assigns the eligible candidate with the smallest squared horizontal distance below its cutoff. If no candidate passes, the current target remains in place.
+
+Registration at `0048bb00` selects the bucket and calls `00478540` to insert the character into a doubly linked list. Character offsets `+0x83c` and `+0x840` are its next and previous links. Removal at `00577340` updates the adjacent links or the head and decrements the count. REA found two references to registration. Ghidra confirmed a direct call at `00606d48` and a jump at `005143e0`. Which route the Gorge guard uses, and the squad's first opponent and attack, remain open.
