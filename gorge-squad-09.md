@@ -60,3 +60,9 @@ Patrol startup resolves the spline, applies its position to the squad, and store
 REA found 28 references to target setter `006027e0`. At `004c49c0`, the selector scans eight buckets in the owning character's embedded object at `+0x770`. Bucket heads are spaced 20 bytes apart from embedded offset `+0x13c`. The selector skips the current target, filters candidates through `00622880`, and assigns the eligible candidate with the smallest squared horizontal distance below its cutoff. If no candidate passes, the current target remains in place.
 
 Registration at `0048bb00` selects the bucket and calls `00478540` to insert the character into a doubly linked list. Character offsets `+0x83c` and `+0x840` are its next and previous links. Removal at `00577340` updates the adjacent links or the head and decrements the count. REA found two references to registration. Ghidra confirmed a direct call at `00606d48` and a jump at `005143e0`. Which route the Gorge guard uses, and the squad's first opponent and attack, remain open.
+
+### Reciprocal targeting
+
+REA and Ghidra found references to registration thunk `005143e0` from the target setter and the AI dispatcher. The setter registers its controller's own character in the selected target's embedded list at `+0x770`. When A targets B through this path, B can consider A in its own nearest-alternate selection.
+
+Dispatcher message `0x40004000` can also register the owning character against its existing target. The sender at `00491d73` can remove an existing registration before sending the message. The guard arrival callback reaches squad placement and counter updates at `004d1250`. The initial opponent and first attack for Gorge squad 09 remain open.

@@ -8,7 +8,9 @@ The goal is to reverse engineer and document the full Steam PC game across all t
 - The Gorge readiness checks and the map selection path into its opening cutscene and battle mode.
 - Caldburgh victory cleanup. Live squad behavior and victory conditions are still under investigation.
 
-The [coverage checklist](coverage.md) scores the documented evidence at **36 of 72 points (50%)**. It includes representative paths across engine and game systems. The [Gorge squad 09 notes](gorge-squad-09.md) cover candidate registration and selection. The squad’s first attack remains open.
+The [coverage checklist](coverage.md) scores the documented evidence at **40 of 72 points (55.6%)**. It includes representative paths across engine and game systems. The [Gorge squad 09 notes](gorge-squad-09.md) cover candidate registration and selection. The squad’s first attack remains open.
+
+The [PC movie playback notes](pc-movie-playback.md) cover audio refill, frame rendering, and the stop request.
 
 See the [battle research notes](gorge-and-battles.md) and [roadmap](ROADMAP.md).
 
