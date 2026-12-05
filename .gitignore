@@ -1,0 +1,10 @@
+*.exe
+*.dll
+*.pak
+*.bin
+*.ent
+*.blend
+*.gpr
+*.rep/
+*.csv
+__pycache__/
