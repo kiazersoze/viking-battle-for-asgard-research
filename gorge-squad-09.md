@@ -21,8 +21,28 @@ The group stores 7924 in file field `+0xe4`. The squad-patrol factory at `0058be
 
 Patrol and guard share the activation method at `005a71e0`. It hands the activity to `00603220`, which stores it in the squad's pending slot at `+0x3b4`. The group update at `004b7dd0` checks the pending slot and the member counts before calling the transition routine at `00416790`. That routine invokes the old activity's exit callback and the new activity's entry callback, then moves the pending pointer to the current slot at `+0x3b0` and clears the pending slot.
 
-The patrol entry callback at `00579f90` applies movement configuration to the group. The guard entry callback at `005f88f0` resolves its marker entity and applies the marker position to the squad. The guard update at `005fd5a0` compares squared horizontal distance to that marker before advancing its local state. For squad 09, the guard marker ID is 7292. The specific caller that queues patrol 01 after spawn and the first AI attack remain open.
+The patrol entry callback at `00579f90` applies movement configuration to the group. The guard entry callback at `005f88f0` resolves its marker entity and applies the marker position to the squad. The guard update at `005fd5a0` compares squared horizontal distance to that marker before advancing its local state. For squad 09, the guard marker ID is 7292.
 
+## Starting the first patrol
+
+The tag-76 factory reads the first activity ID from file offset `+0xe4`. The group initializer copies it into runtime offset `+0x130`. For record 7921 this is patrol record 7924. After setting up members, the group start code reaches `0061f620`. That routine either enters `006017b0` directly or sets state 4 for the group update to enter it after a readiness check. At `0060182a`, the routine dispatches the entity ID from `+0x130`, passing the squad as the sender. The patrol then uses the pending-activity slot and transition described above.
+
+
+## Guard target acquisition area
+
+Guard record 7927 supplies area ID 7853 at file offset `+0x88`. The guard factory stores it at runtime offset `+0x48`. Marker B is a separate field. Area 7853 is a tag-112 entity with one spatial entry in the second section at relative offset 527456. The entry contains an origin and two local bound vectors. The origin is approximately `(39.26, 48.92, -37.58)`, with local X bounds of about ±10.88 and Z bounds of about ±11.26 game units.
+
+The area factory at `0045afe0` passes record field `+0x88` to the area constructor as a faction selector. For this area the selector is 4. When a character enters the area, the handler at `005090e0` checks the character's death flag and the faction relation table at `007df280`. Depending on the relation, it routes the character to one of two handlers for the area's character collection. One branch also notifies the character's attached controller when the area registration succeeds. The area exit handler removes the character and can notify the controller again. The use of the guard's area reference to select a specific opponent and issue the first attack is still open.
+
+The two faction paths insert character pointers from opposite ends of a shared array, with overlap counts for repeated entries. The area exposes the low-end count through virtual slot `+0x1a4` and an indexed pointer through `+0x1a8`. The entity containment query at `0061fe70` enumerates these contributed entries and checks for the requested character, including recursive checks for nested entities.
+
+The low-end path queues AI message `0x40000100` with value 1 on a new registration and value 0 on final removal. The dispatch branch at `0054afd2` uses that value, current AI state, and a character eligibility check to gate downstream message `0x400`. This establishes an area-to-AI notification path. The selection of the squad's first opponent and attack is still open.
+
+### What the downstream message does
+
+The outgoing `0x400` payload carries the sender controller's existing character pointer from `+0x08` and a state value. The destination queue is at `+0xa0` in the linked AI object. Several native consumers handle the message. At `004a0499`, values 1 and 0 set and clear bit 2 at receiver offset `+0x1b` only if the message character matches the receiver's existing pointer. The receiver at `0057ea27` likewise checks the existing pointer before updating its state. Other handlers adjust controller flags or clear the tracked character for a matching or null payload with value 2.
+
+The traced message carries an already tracked character and updates controller state. The remaining work is to find the earlier code that chooses the character and writes that pointer, and to match the specific receiver used by the Gorge squad.
 
 ## Patrol routes and completion
 
@@ -33,4 +53,4 @@ Tag 173 stores a point-array offset relative to the second entity-file section a
 | Patrol 01 | 8094 | 33 | 31.62 |
 | Patrol 02 | 8090 | 49 | 47.51 |
 
-Patrol startup resolves the spline, applies its position to the squad, and stores the resolved entity as the group's movement target. Patrol 01 uses mode 15 from record offset `+0x8c` and calls the separate formation setup path at `005af3c0`. Its update at `004302b0` dispatches the common successor when group count `+0x408` is at least `+0x3fa - +0x3fe` and the latter difference is positive. For record 7924 the successor is draw-weapon record 7925. Patrol 02 uses mode 1 and goes through the regular movement update, where path progression and additional completion checks precede its guard successor. The initial event that queues patrol 01 and the downstream first attack decision remain open.
+Patrol startup resolves the spline, applies its position to the squad, and stores the resolved entity as the group's movement target. Patrol 01 uses mode 15 from record offset `+0x8c` and calls the separate formation setup path at `005af3c0`. Its update at `004302b0` dispatches the common successor when group count `+0x408` is at least `+0x3fa - +0x3fe` and the latter difference is positive. For record 7924 the successor is draw-weapon record 7925. Patrol 02 uses mode 1 and goes through the regular movement update, where path progression and additional completion checks precede its guard successor. The first AI attack decision remains open.
