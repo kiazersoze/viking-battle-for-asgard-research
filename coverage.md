@@ -6,7 +6,7 @@ This is a baseline for the installed Steam PC build. Each checklist item has equ
 
 **Evidence review on 5 December 2026** — 36 out of 72 points, or **50%**. Eight scopes advanced from 1 to 2 when reviewed against their documented representative paths. Platform services advanced from 0 to 1 following verification of Steam import call sites. The score includes static traces and asset previews, and leaves game-wide behavior and variants open.
 
-**Current score** — 40 out of 72 points, or **55.6%**. Audio and cinematics advanced after the movie decoder and audio playback trace. Rendering advanced after the decoded frame was traced through texture and material binding to indexed draw submission.
+**Current score** — 44 out of 72 points, or **61.1%**. Saves and combat each advanced by one point after tracing the options save and restore path and a hit event from damage calculation through the health write.
 
 ## Scoring
 
@@ -25,7 +25,7 @@ This is a baseline for the installed Steam PC build. Each checklist item has equ
 | File and archive loading | 2 | Character PAK2 layout and text BIN decoding verified. Other archives and fallback paths remain open. |
 | Scheduler and frame loop | 1 | All 89 PC task registrations mapped. Frame order and lifecycle behavior remain open. |
 | Level loading and entity dispatch | 2 | Entity layout and dispatch, 819 spawn groups, and 57,498 exported event links. Further tags and runtime lifecycles remain open. |
-| World geometry and streaming | 0 | Terrain, collision, and streaming behavior need mapping. |
+| World geometry and streaming | 2 | A world-space segment query is traced from endpoint cell conversion through bounds filtering, plane tests, and the returned hit. Terrain loading and streaming remain open. [Evidence](world-collision-query.md) |
 | Navigation and path data | 2 | Gorge tag-173 points traced through spline loading, cumulative distance and patrol completion. World navigation and pathfinding remain open. [Evidence](gorge-squad-09.md#patrol-routes-and-completion) |
 | Campaign progression | 1 | Progress values and menu behavior mapped. Full progression across all three maps remains open. |
 | Quests and objectives | 2 | Gorge readiness and champion-related paths traced. Remaining campaign quest trees remain open. |
@@ -33,12 +33,12 @@ This is a baseline for the installed Steam PC build. Each checklist item has equ
 | Character spawning and binding | 2 | Spawn group inputs and live character resource binding traced. Other spawn variants remain open. |
 | Squad behavior and tactics | 2 | Wave activation traced through squad startup and dispatch of the configured first patrol, whose completion queues draw-weapon. Squad-specific target selection and first attack remain open. [Evidence](gorge-squad-09.md) |
 | Individual AI | 2 | A target-selection path is traced from candidate registration through filtering and distance comparison to the controller target write. The gameplay events using it remain open. [Evidence](gorge-squad-09.md#candidate-selection) |
-| Combat and enemy encounters | 1 | Attack values, standard death processing, and champion dispatch mapped. Full player and enemy combat flows remain open. |
+| Combat and enemy encounters | 2 | One hit event is traced from attack damage calculation through health update and death dispatch. Other combat variants remain open. [Evidence](attack-damage.md#hit-event-to-health-update) |
 | Items, pickups, and inventory | 2 | Battle Horn award-to-inventory and health pickup paths traced. Other item lifecycles remain open. |
 | PC controls | 2 | Xbox 360 B traced from DirectInput input state to the matched-combat climb-on check. Other command bindings and input variants remain open. |
 | Camera | 2 | Follow-camera preset traced through camera construction and per-frame position output. Full mode and obstruction behavior remains open. |
 | UI and localization | 2 | Main-menu script branches and localized labels traced from the saved progress value to Continue availability and New Game+ labeling. Full menus and HUD behavior remain open. |
-| Saves and checkpoints | 1 | Autosave options and portions of the save transfer and payload traced. Complete restore behavior remains open. |
+| Saves and checkpoints | 2 | Options traced from capture and file I/O through restore to applied music and volume gain. Full campaign and checkpoint restoration remain open. [Evidence](autosave-options.md#save-and-restore-path) |
 | Character models and skeletons | 2 | Skarin packed vertices, weights and hierarchy traced into an assembled body mesh in Blender. Accessory bone poses and other model families remain open. |
 | Character animation | 2 | Front-end standing clip traced from the bank directory through all 21 source poses to a frame-checked Blender loop. Other clip families and transitions remain open. |
 | Rendering, materials, and effects | 2 | A decoded movie frame is traced through texture and material binding to the indexed draw. World render passes and effects remain open. [Evidence](pc-movie-playback.md#movie-frame-rendering) |

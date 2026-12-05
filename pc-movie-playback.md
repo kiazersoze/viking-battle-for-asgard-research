@@ -14,6 +14,7 @@ The path also compares the selected filename against `viking_credits.usm` and br
 
 Launcher `004960e0` clears the stop flag at `01765348` before starting either the ordinary movie worker or the batch movie worker. REA and Ghidra identify one writer that sets this byte to 1, at `005f2f70`. It is exposed through vtable `0073f324` slot `+0x14` and signals the event at `01765aa4` through `0050e910`. The movie worker checks the flag before calling the decoder stop helper. Cleanup resets the flag. The virtual caller that requests the stop remains open, so a controller button cannot yet be assigned to this path.
 
+A headless x32dbg test against the installed executable verified the stop instruction and vtable pointer in memory. A subsequent startup capture did not reach either movie breakpoint. The in-game stop caller and controller input remain unverified.
 ## Movie frame rendering
 
 Render-side routine `005880c0` allocates two textures through the same Direct3D device used for draw submission and binds them to `MOVIE_MATERIAL` and `MOVIE_MATERIAL2`. The main frame path at `0055eba0` services texture lock and unlock requests for the selected slot. The movie worker switches slots as it copies decoded frames. The render path then selects the corresponding material and calls `00514e80`, which reaches quad builder `005f9bd0`. That builder supplies four vertices to `00619a40`, whose final indexed draw dispatch is at Direct3D device slot `+0x148` on this 32-bit build.
