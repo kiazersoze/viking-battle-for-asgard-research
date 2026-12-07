@@ -66,3 +66,26 @@ Registration at `0048bb00` selects the bucket and calls `00478540` to insert the
 REA and Ghidra found references to registration thunk `005143e0` from the target setter and the AI dispatcher. The setter registers its controller's own character in the selected target's embedded list at `+0x770`. When A targets B through this path, B can consider A in its own nearest-alternate selection.
 
 Dispatcher message `0x40004000` can also register the owning character against its existing target. The sender at `00491d73` can remove an existing registration before sending the message. The guard arrival callback reaches squad placement and counter updates at `004d1250`. The initial opponent and first attack for Gorge squad 09 remain open.
+
+## Guard arrival and member AI
+
+### Guard arrival for record 7927
+
+The tag-201 factory at `0051eb50` constructs the guard object and initializes its configuration at `+0x3c` through `00516300`. This maps file field `+0x88` to the guard's area ID at `+0x48`, file field `+0x94` to its marker ID at `+0x50`, and the predicate `file[+0xa4] != 0` to the arrival option at `+0x3d`. The constructor installs vtable `006ff650`, which supplies guard entry, exit, and update at slots `+0x1b4`, `+0x1b8`, and `+0x1c0`.
+
+When the guard is in state 0 and the squad is strictly within 10 horizontal game units of marker 7292, the update enters state 1 and runs its formation and facing helpers. It then sets state 2 and passes the arrival option to `004d1250`. Record 7927 has zero at file offset `+0xa4`, so this call skips the nonzero-option placement rebuild and can clear the squad's placement mode at `+0x429`. The guard exit callback also passes zero to that helper. This resolves the behavior at the marker for the shipped record. The area-based first target and attack remain open.
+
+
+Ghidra now has a 128-byte `RuntimeSquadGuardActivity` type with named fields for the squad pointer, placement option, target area ID, marker ID, resolved marker, and arrival state. Both the entry and update callbacks take this type in ECX. Reopening the project verified the signatures and the decompiler showed the named fields. These callbacks use the marker and arrival state directly. The consumer of `targetAreaId` may sit elsewhere in the activity or squad logic and remains unresolved.
+
+### How squad members receive the guard order
+
+The member activity handoff at `005fbb80` reads the squad's active order at `+0x3b0`. The guard constructor sets the order kind to `0x39`, which the handoff maps to member state `0x10`. The member dispatcher `00509da0` runs that state's handler at `00580b70`. Before arrival, guard state 0 sends the member to state `0x11`. Once the guard reaches state 1 or 2, it switches the member to `0x12` and runs `00514b70`. This handler uses the resolved marker, per-member placement, and squad configuration, with a fallback to the member's saved position when the marker is unavailable.
+
+The active-order offset scan found a read of `+0x48` at `0041f9a0`. Its caller handles member state `0x1e`, and the value goes to `004b2180`, which tests it against `0x0e`. The active-order handoff maps order kind `0x5f` to state `0x1e`. This read therefore does not establish a consumer for guard kind `0x39` or target area 7853.
+
+### Spatial target search
+
+The guard member’s state-`0x12` handler forwards its desired position and facing to the movement code. A separate combat controller update at `005bf5a0` can reach `00451330` through `00588df0`. This search can run with an empty current-target pointer. It initializes a spatial character iterator through `00507290`, filters candidates by range, facing, and eligibility, and passes the closest passing candidate to `006027e0`. Its source is a world spatial iterator, distinct from the reciprocal targeting buckets used by `004c49c0`.
+
+The connection between squad 09's members and the combat controller mode that runs this search remains unverified.

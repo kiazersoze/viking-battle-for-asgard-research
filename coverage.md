@@ -6,7 +6,7 @@ This is a baseline for the installed Steam PC build. Each checklist item has equ
 
 **Evidence review on 5 December 2026** — 36 out of 72 points, or **50%**. Eight scopes advanced from 1 to 2 when reviewed against their documented representative paths. Platform services advanced from 0 to 1 following verification of Steam import call sites. The score includes static traces and asset previews, and leaves game-wide behavior and variants open.
 
-**Current score** — 44 out of 72 points, or **61.1%**. Saves and combat each advanced by one point after tracing the options save and restore path and a hit event from damage calculation through the health write.
+**Current score** — 48 out of 72 points, or **66.7%**. Startup, scheduling, Steam platform services, and campaign progression each advanced by one point after tracing representative paths.
 
 ## Scoring
 
@@ -21,13 +21,13 @@ This is a baseline for the installed Steam PC build. Each checklist item has equ
 
 | Scope | Score | Evidence and remaining work |
 | --- | ---: | --- |
-| Engine startup and shutdown | 1 | Loader entry points identified. Full startup and teardown sequences remain open. |
-| File and archive loading | 2 | Character PAK2 layout and text BIN decoding verified. Other archives and fallback paths remain open. |
-| Scheduler and frame loop | 1 | All 89 PC task registrations mapped. Frame order and lifecycle behavior remain open. |
+| Engine startup and shutdown | 2 | Normal PC branch traced from runtime entry through initialization, frame loop, and teardown. Alternate paths remain open. [Evidence](pc-engine-lifecycle.md) |
+| File and archive loading | 2 | All five PAK2 and four facial MPAK directories validated. Text BIN decoding and a PAK2 lookup path verified. Other archive formats and fallback paths remain open. [Evidence](pak2-character-archives.md) |
+| Scheduler and frame loop | 2 | All 89 PC tasks mapped. One scheduler path is traced from tick setup through callback invocation and dependent release. Alternate configuration and manual dispatch remain open. [Evidence](pc-task-registration.md#runtime-dispatch-and-completion) |
 | Level loading and entity dispatch | 2 | Entity layout and dispatch, 819 spawn groups, and 57,498 exported event links. Further tags and runtime lifecycles remain open. |
 | World geometry and streaming | 2 | A world-space segment query is traced from endpoint cell conversion through bounds filtering, plane tests, and the returned hit. Terrain loading and streaming remain open. [Evidence](world-collision-query.md) |
 | Navigation and path data | 2 | Gorge tag-173 points traced through spline loading, cumulative distance and patrol completion. World navigation and pathfinding remain open. [Evidence](gorge-squad-09.md#patrol-routes-and-completion) |
-| Campaign progression | 1 | Progress values and menu behavior mapped. Full progression across all three maps remains open. |
+| Campaign progression | 2 | Camp Gorge clear traced through saved flag update, restore support, and the completed/incomplete branch on re-entry. Full progression across all three maps remains open. [Evidence](campaign-progress.md#camp-gorge-completion-state) |
 | Quests and objectives | 2 | Gorge readiness and champion-related paths traced. Remaining campaign quest trees remain open. |
 | Battle staging and victory | 2 | Gorge start, waves, and victory counters traced. Other battle stages and outcomes remain open. |
 | Character spawning and binding | 2 | Spawn group inputs and live character resource binding traced. Other spawn variants remain open. |
@@ -37,14 +37,14 @@ This is a baseline for the installed Steam PC build. Each checklist item has equ
 | Items, pickups, and inventory | 2 | Battle Horn award-to-inventory and health pickup paths traced. Other item lifecycles remain open. |
 | PC controls | 2 | Xbox 360 B traced from DirectInput input state to the matched-combat climb-on check. Other command bindings and input variants remain open. |
 | Camera | 2 | Follow-camera preset traced through camera construction and per-frame position output. Full mode and obstruction behavior remains open. |
-| UI and localization | 2 | Main-menu script branches and localized labels traced from the saved progress value to Continue availability and New Game+ labeling. Full menus and HUD behavior remain open. |
+| UI and localization | 2 | Main-menu script branches and localized labels traced from the saved progress value to Continue availability and New Game+ labeling. Full menus and HUD behavior remain open. [Evidence](campaign-progress.md) |
 | Saves and checkpoints | 2 | Options traced from capture and file I/O through restore to applied music and volume gain. Full campaign and checkpoint restoration remain open. [Evidence](autosave-options.md#save-and-restore-path) |
 | Character models and skeletons | 2 | Skarin packed vertices, weights and hierarchy traced into an assembled body mesh in Blender. Accessory bone poses and other model families remain open. |
 | Character animation | 2 | Front-end standing clip traced from the bank directory through all 21 source poses to a frame-checked Blender loop. Other clip families and transitions remain open. |
 | Rendering, materials, and effects | 2 | A decoded movie frame is traced through texture and material binding to the indexed draw. World render passes and effects remain open. [Evidence](pc-movie-playback.md#movie-frame-rendering) |
 | Audio and music | 2 | Movie audio traced from DirectSound setup through streaming buffer refill and playback. Gameplay music and effects routing remain open. [Evidence](pc-movie-playback.md#audio-lifecycle) |
 | Cutscenes and cinematics | 2 | PC movie player traced from indexed USM selection through decoder service, frame handoff, and cleanup. Skip input and scripted cutscene sequencing remain open. [Evidence](pc-movie-playback.md#movie-lifecycle) |
-| Platform services and achievements | 1 | REA identifies the Steam imports and Ghidra locates native references to initialization, callback dispatch, and shutdown. Achievement behavior remains open. [Evidence](#steam-platform-calls) |
+| Platform services and achievements | 2 | Steam initialization, callback registration and loop dispatch, and shutdown traced on the normal PC path. Achievement behavior remains open. [Evidence](pc-engine-lifecycle.md) |
 
 Update the score when a scope meets the next evidence threshold.
 
